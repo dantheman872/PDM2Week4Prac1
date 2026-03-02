@@ -1,4 +1,4 @@
-class Grid {
+class GridOfObjects {
     #cells;
     #cellSize;
 
@@ -8,7 +8,7 @@ class Grid {
     }
 
     /**
-     * Creates a 2D array with all the cells initially set to false (empty)
+     * Creates a 2D array with all the cells initially set to null (empty)
      */
     #createEmptyGrid() {
         // if the cell size doesn't fit perfectly in the dimensions of the canvas, the last row / col will extend off the canvas
@@ -18,8 +18,8 @@ class Grid {
         for (let row = 0; row < numRows; row++) {
             this.#cells[row] = []; // add an empty row
             for (let col = 0; col < numCols; col++) {
-                // Set each cell on the row to false to start with
-                this.#cells[row][col] = false;
+                // Set each cell on the row to null to start with
+                this.#cells[row][col] = null;
             }
         }
     }
@@ -40,8 +40,8 @@ class Grid {
             // Identify each cell in the current column that is occupied by the obstacle
             for (let y = obstacle.getY(); y < bottomEdge; y += this.#cellSize) {
                 const row = this.#getIndexOfCoord(y);
-                // Mark the cell as occupied
-                this.#cells[row][col] = true;
+                // Put the obstacle in the grid
+                this.#cells[row][col] = obstacle;
             }
         }
     }
@@ -60,7 +60,26 @@ class Grid {
         }
         const row = this.#getIndexOfCoord(y);
         const col = this.#getIndexOfCoord(x);
-        return this.#cells[row][col]; // return the content of the grid cell
+        // returns true if the cell contains an object, and false if it contains null
+        return this.#cells[row][col] !== null;
+    }
+
+
+    /**
+     * Gets the contents of the cell that contains the x, y coordinates
+     * @param {number} x 
+     * @param {number} y 
+     * @returns {StationaryObject | null}
+     */
+    getCellContents(x, y) {
+        // If the coordinate is out of bounds of the canvas, return null
+        if (x < 0 || x >= width || y < 0 || y >= height) {
+            return null;
+        }
+        const row = this.#getIndexOfCoord(y);
+        const col = this.#getIndexOfCoord(x);
+        // returns the contents of the cell
+        return this.#cells[row][col];
     }
 
     /**
@@ -72,30 +91,4 @@ class Grid {
         return Math.floor(coord / this.#cellSize);
     }
 
-    /**
-     * The prefix _ is a convention meaning "protected" - a method that is not intended 
-     * to be used in production. Handy for temporary debugging purposes.
-     * 
-     * This method will draw the grid to make it easier to check the add obstacle 
-     * method is working
-     */
-    _showGrid() {
-        for (let row = 0; row < this.#cells.length; row++) {
-            const y = row * this.#cellSize;
-            for (let col = 0; col < this.#cells[row].length; col++) {
-                const x = col * this.#cellSize;
-                stroke(255, 0, 255);
-                strokeWeight(3);
-                noFill();
-                square(x, y, this.#cellSize);
-                if (this.#cells[row][col]) {
-                    noStroke();
-                    fill(255, 0, 255);
-                    textSize(20);
-                    textAlign(CENTER, CENTER);
-                    text(this.#cells[row][col], x, y, this.#cellSize, this.#cellSize);
-                }
-            }
-        }
-    }
 }

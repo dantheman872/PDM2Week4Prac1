@@ -1,6 +1,14 @@
 class Player extends GameObject {
+    static MOVE_UP = "up";
+    static MOVE_LEFT = "left";
+    static MOVE_DOWN = "down";
+    static MOVE_RIGHT = "right";
+    static STOP = "stop";
+    
     #colour;
     #speed;
+    #direction = Player.STOP;
+    #points = 0;
 
     /**
      * Creates a new Player
@@ -28,6 +36,14 @@ class Player extends GameObject {
         rect(super.getX(), super.getY(), super.getWidth(), super.getHeight());
     }
 
+    /**
+     * Gets the player's points
+     * @returns {number}
+     */
+    getPoints() {
+        return this.#points;
+    }
+
 
     /**
      * Gets the speed of the player
@@ -46,33 +62,49 @@ class Player extends GameObject {
         this.#speed = newSpeed;
     }
 
-
     /**
-     * Move the player right at the current speed
+     * Gets the player direction
+     * @returns {string}
      */
-    moveRight() {
-        this.setX(this.getX() + this.#speed);
-    }
-
-    /**
-     * Move the player left at the current speed
-     */
-    moveLeft() {
-        this.setX(this.getX() - this.#speed);
+    getDirection() {
+        return this.#direction;
     }
 
 
     /**
-     * Move the player down at the current speed
+     * Sets the direction of the player
+     * @param {string} direction One of the Player's direction options
      */
-    moveDown() {
-        this.setY(this.getY() + this.#speed);
+    setDirection(direction) {
+        this.#direction = direction;
     }
 
     /**
-     * Move the player up at the current speed
+     * Move the player in its current direction
      */
-    moveUp() {
-        this.setY(this.getY() - this.#speed);
+    move() {
+        switch (this.#direction) {
+            case Player.MOVE_UP:
+                this.setY(this.getY() - this.#speed);
+                break;
+            case Player.MOVE_LEFT:
+                this.setX(this.getX() - this.#speed);
+                break;
+            case Player.MOVE_DOWN:
+                this.setY(this.getY() + this.#speed);
+                break;
+            case Player.MOVE_RIGHT:
+                this.setX(this.getX() + this.#speed);
+                break;
+        }
+    }
+
+
+    /**
+     * Collect a treasure and add its value to the player's total
+     * @param {Treasure} treasure 
+     */
+    collect(treasure) {
+        this.#points += treasure.getPoints();
     }
 }

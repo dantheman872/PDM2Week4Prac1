@@ -18,13 +18,14 @@ function setup() {
 function draw() {
     background(255);
     drawWalls();
+    // grid._showGrid();
     player.draw();
     if (keyIsPressed) {
-        // TODO: Set the direction of the grid if the user has pressed a or d
+        tryMoveGrid();
     } else {
         grid.setDirection(MovingGrid.STOP);
     }
-    // TODO: Move the grid
+    grid.move();
     updatePlayerState();
     player.move();
 }
@@ -71,8 +72,27 @@ function updatePlayerState() {
 }
 
 
+
 /**
- * Create the walls (platforms) and populate the walls array
+ * Attempts to move the grid depending on which key is pressed
+ */
+function tryMoveGrid() {
+    switch(key) {
+        case "a":
+        case "A":
+            grid.setDirection(MovingGrid.MOVE_LEFT);
+            break;
+        case "d":
+        case "D":
+            grid.setDirection(MovingGrid.MOVE_RIGHT);
+            break;
+        default:
+            grid.setDirection(MovingGrid.STOP);
+    }
+}
+
+/**
+ * Create the walls and populate the walls array
  */
 function createWalls() {
     walls = [

@@ -5,11 +5,17 @@ class MovingGrid {
 
     #cells;
     #cellSize;
+    // The amount the grid has moved on the x axis
+    #offsetX;
+    // The speed the grid should move
+    #speedX;
 
     #direction = MovingGrid.STOP;
 
     constructor(cellSize) {
         this.#cellSize = cellSize;
+        this.#offsetX = 0;
+        this.#speedX = 3;
         this.#createEmptyGrid();
     }
 
@@ -35,7 +41,7 @@ class MovingGrid {
      * @returns {number}
      */
     getOffsetX() {
-        return 0;
+        return this.#offsetX;
     }
 
 
@@ -79,14 +85,28 @@ class MovingGrid {
      */
     isOccupied(x, y) {
         // If the coordinate is out of bounds of the grid, return false (it should be possible for the player to fall off screen)
-        if (x < 0 || x >= width || y < 0 || y >= height) {
+        if (x < this.#offsetX || x >= width + this.#offsetX || y < 0 || y >= height) {
             return false;
         }
         const row = this.#getIndexOfCoord(y, 0);
-        const col = this.#getIndexOfCoord(x, 0);
+        const col = this.#getIndexOfCoord(x, this.#offsetX);
         return this.#cells[row][col];
     }
 
+
+    /**
+     * Move the grid in the current direction
+     */
+    move() {
+        switch (this.#direction) {
+            case MovingGrid.MOVE_LEFT:
+                this.#offsetX += this.#speedX;
+                break;
+            case MovingGrid.MOVE_RIGHT:
+                this.#offsetX -= this.#speedX;
+                break;
+        }
+    }
 
     /**
      * Convert an x or y coordinate to an array index
@@ -97,6 +117,34 @@ class MovingGrid {
     #getIndexOfCoord(coord, offset) {
         const adjustedCoord = coord - offset;
         return Math.floor(adjustedCoord / this.#cellSize);
+    }
+
+
+    /**
+     * The prefix _ is a convention meaning "protected" - a method that is not intended 
+     * to be used in production. Handy for temporary debugging purposes.
+     * 
+     * This method will draw the grid to make it easier to check the add obstacle 
+     * method is working
+     */
+    _showGrid() {
+        for (let row = 0; row < this.#cells.length; row++) {
+            const y = row * this.#cellSize;
+            for (let col = 0; col < this.#cells[row].length; col++) {
+                const x = col * this.#cellSize + this.#offsetX;
+                stroke(255, 0, 255);
+                strokeWeight(3);
+                noFill();
+                square(x, y, this.#cellSize);
+                if (this.#cells[row][col]) {
+                    noStroke();
+                    fill(255, 0, 255);
+                    textSize(20);
+                    textAlign(CENTER, CENTER);
+                    text(this.#cells[row][col], x, y, this.#cellSize, this.#cellSize);
+                }
+            }
+        }
     }
 
 }

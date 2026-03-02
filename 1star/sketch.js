@@ -23,6 +23,18 @@ function draw() {
     player.draw();
     // grid._showGrid();
     if (playerIsMoving) {
+        chooseDirection();
+    }
+}
+
+function chooseDirection() {
+    // Try to move down
+    let downY = player.getY() + player.getHeight() + player.getSpeed();
+    if (!grid.isOccupied(player.getX(), downY)) {
+        player.moveDown();
+    }
+    // Otherwise move right
+    else {
         player.moveRight();
     }
 }
